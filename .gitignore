@@ -1,0 +1,23 @@
+# Secrets
+news/Backend/.env
+news/Fronted/.env
+
+# Python
+news/Backend/.venv/
+news/**/__pycache__/
+news/**/*.pyc
+
+# Node
+news/Fronted/node_modules/
+news/Fronted/dist/
+
+# Local ML artifacts
+news/Backend/model_artifacts/
+
+# Local/editor files
+.vscode/
+.idea/
+*.log
+
+# Repo cleanup artifacts
+..bfg-report/

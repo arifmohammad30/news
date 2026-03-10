@@ -1,0 +1,19 @@
+# Core library for intelligent web crawling and content extraction
+
+crawl4ai==0.7.1
+fastapi
+
+# Asynchronous HTTP client for making API calls to Together AI and Google
+httpx
+joblib
+
+# Baseline trained classifier
+pandas
+scikit-learn
+
+# Utility to load environment variables (like API keys) from the .env file
+python-dotenv
+
+# API server runtime dependencies
+pydantic
+uvicorn[standard]
