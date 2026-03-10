@@ -11,6 +11,26 @@ from sklearn.model_selection import train_test_split
 
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "model_artifacts"
+DEFAULT_DATASET_DIRS = [
+    Path(__file__).resolve().parent / "datasets",
+    Path(__file__).resolve().parent.parent / "datasets",
+]
+
+
+def resolve_dataset_dir(dataset_dir: str | None = None):
+    if dataset_dir:
+        candidate = Path(dataset_dir)
+        if candidate.exists():
+            return candidate
+        raise FileNotFoundError(f"Dataset directory not found: {candidate}")
+
+    for candidate in DEFAULT_DATASET_DIRS:
+        if candidate.exists():
+            return candidate
+
+    raise FileNotFoundError(
+        "Dataset directory not found. Expected datasets under news/Backend/datasets or news/datasets."
+    )
 
 
 def load_dataset(dataset_dir: Path):
@@ -40,12 +60,9 @@ def load_dataset(dataset_dir: Path):
     return dataset
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Train a baseline fake-news classifier.")
-    parser.add_argument("--dataset-dir", required=True, help="Path containing Fake.csv and True.csv.")
-    args = parser.parse_args()
-
-    dataset = load_dataset(Path(args.dataset_dir))
+def train_baseline_classifier(dataset_dir: str | None = None):
+    resolved_dataset_dir = resolve_dataset_dir(dataset_dir)
+    dataset = load_dataset(resolved_dataset_dir)
 
     train_df, test_df = train_test_split(
         dataset,
@@ -68,7 +85,8 @@ def main():
 
     predictions = model.predict(x_test)
     metrics = {
-        "dataset": "Fake.csv + True.csv baseline" if (Path(args.dataset_dir) / "Fake.csv").exists() else "Combined dataset",
+        "dataset": "Fake.csv + True.csv baseline" if (resolved_dataset_dir / "Fake.csv").exists() else "Combined dataset",
+        "dataset_dir": str(resolved_dataset_dir),
         "model_name": "TF-IDF + Logistic Regression",
         "test_size": len(test_df),
         "accuracy": float(accuracy_score(test_df["label"], predictions)),
@@ -85,6 +103,14 @@ def main():
     with (ARTIFACTS_DIR / "evaluation_metrics.json").open("w", encoding="utf-8") as metrics_file:
         json.dump(metrics, metrics_file, indent=2)
 
+    return metrics
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Train a baseline fake-news classifier.")
+    parser.add_argument("--dataset-dir", required=False, help="Path containing Fake.csv and True.csv.")
+    args = parser.parse_args()
+    metrics = train_baseline_classifier(args.dataset_dir)
     print(json.dumps(metrics, indent=2))
 
 

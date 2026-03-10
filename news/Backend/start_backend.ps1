@@ -13,6 +13,8 @@ $venvDir = if ($VenvPath) { $VenvPath } else { Join-Path $defaultVenvRoot "backe
 $venvPython = Join-Path $venvDir "Scripts\python.exe"
 $envFile = Join-Path $scriptDir ".env"
 $envExampleFile = Join-Path $scriptDir ".env.example"
+$datasetDir = Join-Path (Split-Path $scriptDir -Parent) "datasets"
+$artifactsDir = Join-Path $scriptDir "model_artifacts"
 
 function Invoke-Step {
     param(
@@ -47,6 +49,10 @@ if (-not (Test-Path $venvPython)) {
 
 Invoke-Step "Upgrading pip..." { & $venvPython -m pip install --upgrade pip }
 Invoke-Step "Installing backend dependencies..." { & $venvPython -m pip install -r requirements.txt }
+
+if ((Test-Path (Join-Path $datasetDir "Fake.csv")) -and (-not (Test-Path (Join-Path $artifactsDir "fake_news_model.joblib")))) {
+    Invoke-Step "Training baseline classifier from bundled dataset..." { & $venvPython .\train_classifier.py }
+}
 
 if ($InstallBrowser) {
     Invoke-Step "Installing Chromium for Crawl4AI/Playwright..." { & $venvPython -m playwright install chromium }
